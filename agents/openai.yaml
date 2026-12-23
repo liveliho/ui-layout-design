@@ -1,0 +1,7 @@
+interface:
+  display_name: "UI 布局与间距设计"
+  short_description: "依据六套设计规范，设计或审查响应式布局、组件间距与栅格"
+  icon_small: "./assets/ruler.svg"
+  icon_large: "./assets/ruler.svg"
+  brand_color: "#174FC4"
+  default_prompt: "用 $ui-layout-design 评审当前页面，在保留现有设计系统的前提下，给出窄屏和宽屏的布局、间距调整及验收方法。"

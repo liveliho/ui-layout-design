@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>布局标尺 · 六套 UI 设计规范</title>
+<style id="layout-code">
+/* UI 布局示例 · 仅作用于 uld- 前缀的元素。
+   结构为 .uld-frame > .uld-body > .uld-grid > .uld-item。
+   在 .uld-frame 设置 data-density="compact" 切换到紧凑模式。
+   默认 1 栏。支持容器查询时，按容器内容宽度切换到 2 或 3 栏。 */
+.uld-frame {
+  box-sizing: border-box;
+  container: uld / inline-size;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+}
+
+.uld-frame > .uld-body {
+  /* 基础档位。项目已有令牌时在这里映射。 */
+  --uld-s4: 0.25rem;
+  --uld-s8: 0.5rem;
+  --uld-s12: 0.75rem;
+  --uld-s16: 1rem;
+  --uld-s24: 1.5rem;
+  --uld-s32: 2rem;
+  --uld-s48: 3rem;
+
+  /* 用途。边距、列间距、组件内边距可以独立调整。 */
+  --uld-columns: 1;
+  --uld-edge: var(--uld-s16);
+  --uld-gutter: var(--uld-s16);
+  --uld-inset: var(--uld-s16);
+  --uld-related: var(--uld-s8);
+  --uld-section: var(--uld-s32);
+  --uld-compact-gutter: var(--uld-s12);
+  --uld-compact-inset: var(--uld-s12);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--uld-edge);
+  overflow-wrap: anywhere;
+}
+
+/* 2 × 1.5rem 边距 + 2 × 18rem 内容 + 1rem 列间距 */
+@container uld (min-width: 40rem) {
+  .uld-frame > .uld-body {
+    --uld-columns: 2;
+    --uld-edge: var(--uld-s24);
+  }
+}
+
+/* 2 × 2rem 边距 + 3 × 18rem 内容 + 2 × 1.5rem 列间距 */
+@container uld (min-width: 61rem) {
+  .uld-frame > .uld-body {
+    --uld-columns: 3;
+    --uld-edge: var(--uld-s32);
+    --uld-gutter: var(--uld-s24);
+    --uld-inset: var(--uld-s24);
+    --uld-section: var(--uld-s48);
+    --uld-compact-gutter: var(--uld-s16);
+    --uld-compact-inset: var(--uld-s16);
+  }
+}
+
+.uld-frame[data-density="compact"] > .uld-body {
+  --uld-gutter: var(--uld-compact-gutter);
+  --uld-inset: var(--uld-compact-inset);
+  --uld-related: var(--uld-s4);
+  --uld-section: var(--uld-s24);
+}
+
+.uld-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--uld-columns, 1), minmax(0, 1fr));
+  gap: var(--uld-gutter, 1rem);
+  min-inline-size: 0;
+}
+
+.uld-item {
+  box-sizing: border-box;
+  min-inline-size: 0;
+}
+
+.uld-pad {
+  box-sizing: border-box;
+  padding: var(--uld-inset, 1rem);
+}
+
+.uld-stack,
+.uld-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--uld-related, 0.5rem);
+}
+
+.uld-sections {
+  gap: var(--uld-section, 2rem);
+}
+
+.uld-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uld-related, 0.5rem);
+}
+
+.uld-inline > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+</style>
+<style>
+* { box-sizing: border-box }
+:root {
+  --ink: #17243c; --sub: #45566e; --blue: #174fc4; --edge: #d2dce9;
+  --mint: #c9eee4; --peach: #ffdfbd; --tool: #edf2fa; --surface: #fff;
+  color: var(--ink); background: var(--surface);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 100%; font-variant-numeric: tabular-nums; line-height: 1.5;
+}
+body, h1, p, fieldset { margin: 0 }
+body { container: lab / inline-size }
+button, input { font: inherit; color: inherit; accent-color: var(--blue) }
+button, label, input[type="range"] { cursor: pointer }
+button { background: white; border: 1px solid transparent; border-radius: .5rem }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible,
+.viewport:focus-visible, .hidden-radio:focus-visible + span, summary:focus-visible {
+  outline: 3px solid var(--blue); outline-offset: 3px;
+}
+[hidden] { display: none !important }
+::selection { background: #c5d9ff; color: #122445 }
+button > svg, .symbol { display: block; width: 1.125rem; height: 1.125rem; flex: none }
+.screen-reader, .hidden-radio { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
+.shell { width: min(100% - 5rem, 86rem); margin-inline: auto }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.75rem 1.5rem }
+.identity, .copy, .button, .line, .modes, .ledger, .metric, .meter, .toggle, .readout, .legend, .facts { display: flex; align-items: center }
+.identity { min-inline-size: 0; gap: .875rem }
+.mark { color: var(--blue); width: 2.625rem; height: 2.625rem; flex: none }
+h1 { font-size: 1.625rem; font-weight: 750; letter-spacing: -.045em; line-height: 1.35 }
+.subhead { text-wrap: balance; font-size: .875rem; color: var(--sub); margin-top: .25rem }
+.copy, .button { justify-content: center; gap: .5rem; min-height: 2.75rem; font-size: .875rem; padding: .5rem .875rem; font-weight: 600; white-space: nowrap }
+.copy { color: white; background: var(--blue); padding-inline: 1rem }
+.copy:hover { background: #113c99 }
+.button { border-color: #bdcce1; color: var(--sub) }
+.button:hover { color: var(--blue); background: #f4f7fd }
+.button[aria-pressed=true] { color: #1748ad; background: #edf4ff; border-color: #a4bced }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; background: white; border-top: 1px solid #dce4ef; padding-block: 1rem }
+.line { flex-wrap: wrap; gap: 1rem; flex: 1 1 25rem; min-width: 0 }
+.lbl, .toggle, .choice span { font-size: .875rem; font-weight: 550 }
+.lbl { white-space: nowrap; color: var(--sub) }
+.meter { flex: 1; min-width: 6rem; position: relative }
+#range { display: block; margin: 0; width: 100%; min-width: 0; height: 2.75rem; background: none; appearance: none }
+#range::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: linear-gradient(to right, var(--blue) 0 var(--fraction, 100%), #d6e1f3 var(--fraction, 100%) 100%) }
+#range::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: white; box-shadow: 0 1px 4px #18366344; border: 6px solid var(--blue); margin-top: -7px }
+#range::-moz-range-track { height: 6px; border-radius: 9px; background: #d6e1f3 }
+#range::-moz-range-progress { height: 6px; border-radius: 9px; background: var(--blue) }
+#range::-moz-range-thumb { width: 9px; height: 9px; background: white; border: 6px solid var(--blue); border-radius: 50% }
+.number { position: relative; flex: none; font-size: .9375rem }
+#width { color: var(--ink); background: #fff; min-height: 2.75rem; border: 1px solid #bdcce1; border-radius: .5rem; width: 6.25rem; padding: .375rem 2.375rem .375rem .375rem; text-align: end; font-weight: 650; appearance: textfield; -moz-appearance: textfield }
+#width::-webkit-inner-spin-button, #width::-webkit-outer-spin-button { appearance: none; margin: 0 }
+.number i { position: absolute; inset-inline-end: .75rem; inset-block-start: 50%; transform: translateY(-50%); color: var(--sub); font-size: .875rem; font-style: normal; pointer-events: none }
+.modes { gap: .875rem; min-width: 0 }
+fieldset { min-width: 0; padding: 3px; display: inline-flex; gap: 2px; border: none; border-radius: .625rem; background: var(--tool) }
+.choice span { min-height: 2.375rem; padding-inline: 1rem; display: flex; align-items: center; justify-content: center; color: var(--sub); border-radius: .4375rem }
+.choice:hover span { color: var(--blue) }
+.hidden-radio:checked + span { color: #1748ad; background: white; box-shadow: 0 1px 4px #192f5424; font-weight: 650 }
+.toggle { gap: .625rem; min-height: 2.75rem; padding-inline: .25rem }
+.switch { position: relative; width: 2.25rem; height: 1.375rem; border-radius: 1rem; background: #68778b; border: 1px solid transparent }
+.switch::after { content: ""; position: absolute; height: 1rem; width: 1rem; inset-inline-start: 2px; top: 50%; transform: translateY(-50%); border-radius: 50%; background: white }
+#guides:checked + .switch { background: var(--blue) }
+#guides:checked + .switch::after { inset-inline-start: auto; inset-inline-end: 2px }
+.ledger { font-size: .875rem; align-items: center; justify-content: space-between; gap: .625rem 2rem; flex-wrap: wrap; padding: .875rem 1.25rem; border: 1px solid var(--edge); border-bottom: 0; border-radius: .875rem .875rem 0 0; background: #f7f9fc }
+.readout { gap: 1rem; flex-wrap: wrap; row-gap: .25rem }
+#count { font-size: 1rem; font-weight: 700; color: var(--blue) }
+#equation { color: #374e6e }
+.legend { gap: .5rem 1.5rem; flex-wrap: wrap }
+.metric { gap: .375rem; font-size: .8125rem; color: #40526e }
+.metric b { font-weight: 650; color: var(--ink) }
+.metric i { width: .75rem; height: .75rem; display: inline-block; border-radius: .1875rem }
+.k-edge { background: var(--mint); border: 1px solid #65b6a4 }
+.k-gap { background: var(--peach); border: 1px solid #e8a265 }
+.k-inset { border: 1px solid #697d9e; box-shadow: inset 0 0 0 2px #f7f9fc; background: #697d9e }
+.viewport {
+  overflow: auto; overscroll-behavior-inline: contain; background-color: #eff3f9;
+  background-image: radial-gradient(#c4d0e1 0.8px, transparent 0.9px); background-size: 14px 14px;
+  border: 1px solid var(--edge); border-radius: 0 0 .875rem .875rem; padding: 1.5rem;
+  scrollbar-color: #92a2bf #e5ecf5; scrollbar-width: auto;
+}
+#frame { background: white; box-shadow: 0 3px 12px #203c6712, 0 0 0 1px #223d6524; position: relative }
+.uld-body { position: relative }
+.ruler { position: relative; z-index: 1; margin-block-end: var(--uld-gutter) }
+.measure { position: relative; min-height: 1.375rem; display: flex; align-items: center; justify-content: center; font-weight: 650; color: #204d9c; font-size: .8125rem }
+.measure::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: .625rem; border-inline: 1px solid #7491c5; background: linear-gradient(#7491c5,#7491c5) center/100% 1px no-repeat; transform: translateY(-50%) }
+.measure span { background: white; padding: 0 .625rem; position: relative }
+.measure-guide { position: absolute; inset-block: 0; z-index: 0; pointer-events: none; background-color: var(--mint); color: #0d6356; font-weight: 650; text-align: center }
+.measure-guide.gutter { background-color: var(--peach); color: #8f380b }
+.measure-guide small { display: block; position: absolute; top: var(--uld-edge); width: 100%; font: 600 10px/1.375rem ui-monospace, "Liberation Mono", monospace; letter-spacing: -.5px }
+#library { position: relative }
+.uld-item { display: block; text-decoration: none; color: inherit; border-radius: .625rem; background: #fff; box-shadow: inset 0 0 0 1px #d3ddea; transition: box-shadow .15s ease }
+.uld-item:hover, .uld-item:focus-visible { box-shadow: inset 0 0 0 2px var(--blue) }
+.uld-item:hover .entry-title, .uld-item:focus-visible .entry-title { color: var(--blue) }
+.diagram { display: flex; align-items: center; justify-content: center; width: 100%; height: clamp(6.75rem, 10.4cqi, 8.25rem); border-radius: .625rem .625rem 0 0 }
+.diagram svg { width: min(100%, 23rem); height: 100%; display: block; font: 600 12px "Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif }
+.ios { background: #e0e9ff; color: #2658bb }
+.material { background: #d6f3eb; color: #096959 }
+.fluent { background: #ece4ff; color: #633cb5 }
+.carbon { background: #d9efff; color: #0e5998 }
+.atlas { background: #ffead7; color: #a24912 }
+.ant { background: #e3e9ff; color: #334dbb }
+.entry-title { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: 1.125rem; line-height: 1.35; font-weight: 700; letter-spacing: -.025em }
+.entry-title .symbol { color: #496081 }
+.caption { text-wrap: balance; font-size: .875rem; line-height: 1.6; color: var(--sub) }
+.facts { gap: .5rem 1.5rem; justify-content: space-between; flex-wrap: wrap; margin-block: 1rem 2rem; font-size: .875rem; color: var(--sub) }
+#overflow-info { color: #8f380b; padding-block-end: .75rem; font-size: .875rem }
+#fallback { width: min(92%, 44rem); background: white; color: var(--ink); border: none; border-radius: .75rem; padding: 1.5rem }
+#fallback::backdrop { background-color: #14274470 }
+#fallback textarea { margin-block: .875rem; width: 100%; height: 45vh; font: .875rem/1.5 monospace; text-align: left }
+#fallback h2 { font-size: 1.125rem; margin-top: 0 }
+@container lab (max-width:70rem){
+  .shell { width: calc(100% - 3rem) }
+  .tools { column-gap: 1.25rem }
+  .line { gap: .75rem; flex-basis: 24rem }
+  .modes > .lbl { display: none }
+  .viewport { padding: 1.25rem }
+}
+@container lab (max-width:52rem) {
+  .tools { justify-content: space-between; gap: .75rem }
+  .line { flex-basis: 100% }
+  .modes > .lbl { display: inline }
+  .subhead { max-width: 23rem }
+  .top { padding-block: 1.25rem }
+  .viewport { padding: .75rem }
+  .legend { gap: .5rem 1rem }
+  .ledger { padding: .875rem 1rem }
+}
+@container lab (max-width:38rem) {
+  .shell { width: calc(100% - min(1.5rem, 24px)) }
+  .top { padding-block: 1rem; display: grid; grid-template-columns: 1fr auto; gap: .625rem .375rem }
+  .identity { display: contents }
+  .mark { display: none }
+  .heading { display: contents }
+  h1 { font-size: 1.375rem; grid-column: 1; grid-row: 1 }
+  .subhead { margin: 0; grid-column: 1 / -1; grid-row: 2; font-size: .8125rem; max-width: none }
+  .copy { grid-column: 2; grid-row: 1; padding-inline: .75rem }
+  .tools { padding-block: .75rem }
+  .lbl, .modes > .lbl { display: none }
+  .line { gap: .625rem }
+  .button { padding-inline: .625rem }
+  #width { width: 5.375rem; padding-inline-end: 1.75rem }
+  .number i { inset-inline-end: .5rem }
+  .diagram { height: clamp(6.5rem, 36cqi, 7.5rem) }
+  .meter { min-width: 3.5rem }
+  .readout { gap: .5rem; row-gap: .25rem }
+  #equation, .metric { font-size: .75rem }
+  #count { font-size: .875rem }
+  .ledger { padding: .75rem }
+  .legend { gap: .5rem .875rem }
+  .viewport { padding: .5rem 0; background-image: none }
+  .choice span { padding-inline: .875rem }
+  .facts { font-size: .8125rem }
+}
+@container lab (max-width:24rem) {
+  .metric { gap: .25rem }
+  .legend { column-gap: .625rem }
+  .copy > svg, .button > svg { display:none }
+  .choice span { padding-inline: .625rem }
+  .line { flex-wrap: wrap; gap: .5rem }
+}
+@container lab (max-width:19rem) {
+  .meter { flex-basis: 100% }
+  .top { display: flex; flex-wrap: wrap; row-gap: .5rem }
+  .identity { order: 0 }
+  .subhead { order: 2 }
+  .tools { gap: .5rem }
+  .choice span, .copy, .button { padding-inline: .5rem }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+@media (forced-colors: active) {
+  .uld-item, .choice span, .switch { border: 1px solid ButtonText }
+  .hidden-radio:checked + span { outline: 2px solid Highlight }
+  .hidden-radio { position: static; width: 1.25rem; height: 1.25rem; clip-path: none; margin: 0 }
+  .choice { display: flex; align-items: center; gap: .25rem }
+  #range { appearance: auto }
+  .switch { display: none }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="out" viewBox="0 0 20 20">
+    <path d="M4 16 16 4M5.5 4H16v10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+<header class="shell top">
+  <div class="identity">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <rect width="48" height="48" rx="12" fill="currentColor"/>
+      <path d="M10 13h28M10 10v6m28-6v6M24 10v6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/>
+      <rect x="9" y="21" width="11" height="17" rx="2" fill="#AAC6FF"/>
+      <rect x="24" y="21" width="15" height="17" rx="2" fill="#fff"/>
+    </svg>
+    <div class="heading">
+      <h1>布局标尺</h1>
+      <p class="subhead">拖动滑块调整宽度，点击指南查看原文。</p>
+    </div>
+  </div>
+  <button type="button" id="copy" class="copy">
+    <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2"/>
+      <path d="M12.5 4V3A1.5 1.5 0 0 0 11 1.5H3A1.5 1.5 0 0 0 1.5 3v8A1.5 1.5 0 0 0 3 12.5h1" stroke-linecap="round"/>
+    </svg>
+    <span id="copy-label">复制布局 CSS</span>
+  </button>
+  <span id="copy-status" class="screen-reader" role="status"></span>
+</header>
+<main class="shell">
+  <div class="tools" role="group" aria-label="布局设置">
+    <div class="line">
+      <label class="lbl" for="range">容器宽度</label>
+      <div class="meter">
+        <input id="range" type="range" aria-label="容器宽度，单位为 CSS 像素" min="240" max="1280" value="1280" step="1">
+      </div>
+      <label class="number"><input id="width" aria-label="输入容器宽度，单位为 CSS 像素" type="number" min="240" max="1280" value="1280" inputmode="numeric"><i aria-hidden="true">px</i></label>
+      <button class="button" id="fit" type="button" aria-pressed="true" title="让容器自动适应当前窗口">
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1.5 4v12m17-12v12M4 10h12M7 7l-3 3 3 3m6-6 3 3-3 3"/>
+        </svg>适配
+      </button>
+    </div>
+    <div class="modes">
+      <span class="lbl" aria-hidden="true">间距密度</span>
+      <fieldset>
+        <legend class="screen-reader">间距密度</legend>
+        <label class="choice"><input class="hidden-radio" type="radio" name="density" value="comfortable" checked><span>舒适</span></label>
+        <label class="choice"><input class="hidden-radio" type="radio" name="density" value="compact"><span>紧凑</span></label>
+      </fieldset>
+    </div>
+    <label class="toggle">
+      <input class="hidden-radio" type="checkbox" id="guides" role="switch" checked>
+      <span class="switch" aria-hidden="true"></span>间距标注
+    </label>
+  </div>
+  <p id="overflow-info" hidden>示例宽于当前窗口，可在示例内横向滚动。点“适配”恢复全宽。</p>
+  <section aria-label="实时尺寸与布局">
+    <div class="ledger">
+      <div class="readout" role="status" aria-atomic="true"><strong id="count">自动分栏</strong><span id="equation"></span></div>
+      <div class="legend">
+        <span class="metric"><i class="k-edge"></i>边距 <b id="edge-val"></b></span>
+        <span class="metric"><i class="k-gap"></i><span id="gap-name">栏间距</span> <b id="gap-val"></b></span>
+        <span class="metric"><i class="k-inset"></i>文字内边距 <b id="inset-val"></b></span>
+      </div>
+    </div>
+    <div class="viewport" id="viewport" tabindex="0" role="region" aria-label="六套设计规范示例" aria-describedby="overflow-info">
+      <div class="uld-frame" id="frame" data-density="comfortable">
+        <div class="uld-body" id="board">
+          <div aria-hidden="true" id="bands"></div>
+          <div class="ruler uld-grid" id="ruler" aria-hidden="true"></div>
+          <div class="uld-grid" id="library">
+            <a class="uld-item" target="_blank" rel="noopener noreferrer" href="https://developer.apple.com/design/human-interface-guidelines/layout">
+              <span class="diagram ios" aria-hidden="true"><svg viewBox="0 0 320 124" xmlns="http://www.w3.org/2000/svg">
+                <rect x="86" y="7" width="76" height="110" rx="15" fill="currentColor" opacity="1"/>
+                <rect x="89" y="10" width="70" height="104" rx="12" fill="white" opacity="1"/>
+                <rect x="113" y="13" width="22" height="5" rx="2.5" fill="currentColor" opacity="1"/>
+                <rect x="97" y="27" width="54" height="70" rx="3" fill="currentColor" opacity="0.12"/>
+                <rect x="102" y="34" width="26" height="4" rx="2" fill="currentColor" opacity="1"/>
+                <rect x="102" y="44" width="43" height="3" rx="1.5" fill="currentColor" opacity="0.49"/>
+                <rect x="102" y="52" width="34" height="3" rx="1.5" fill="currentColor" opacity="0.49"/>
+                <rect x="102" y="77" width="44" height="14" rx="5" fill="currentColor" opacity="1"/>
+                <rect x="110" y="107" width="28" height="3" rx="1.5" fill="currentColor" opacity="1"/>
+                <path d="M75 26H174M75 98H174M96 20V104M152 20V104" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 3"/>
+                <path d="M71 26H66V98H71" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <text x="57" y="66" text-anchor="end" font-size="11" fill="currentColor">安全区</text>
+                <path d="M137 77 207 34M137 91 207 88" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 3"/>
+                <rect x="207" y="34" width="54" height="54" rx="10" fill="white" opacity="1"/>
+                <rect x="207" y="34" width="54" height="54" rx="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2"/>
+                <circle cx="234" cy="61" r="15" fill="currentColor"/>
+                <path d="M227 61H241M234 54V68" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M207 27V22M207 24H261M261 27V22" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <text x="234" y="106" text-anchor="middle" font-size="12" fill="currentColor">44 pt</text>
+              </svg></span>
+              <span class="uld-pad uld-stack">
+                <span class="entry-title">Apple HIG<svg class="symbol" aria-hidden="true"><use href="#out"/></svg></span>
+                <span class="caption">适配安全区、动态字体和触控范围。</span>
+                <span class="screen-reader">在新标签页打开官网</span>
+              </span>
+            </a>
+            <a class="uld-item" target="_blank" rel="noopener noreferrer" href="https://m3.material.io/foundations/layout/layout-overview/adaptive-design">
+              <span class="diagram material" aria-hidden="true"><svg viewBox="0 0 320 124" xmlns="http://www.w3.org/2000/svg">
+                <rect x="38" y="24" width="57" height="76" rx="9" fill="currentColor" opacity="1"/>
+                <rect x="41" y="27" width="51" height="70" rx="7" fill="white" opacity="1"/>
+                <rect x="140" y="17" width="142" height="90" rx="10" fill="currentColor" opacity="1"/>
+                <rect x="143" y="20" width="136" height="84" rx="8" fill="white" opacity="1"/>
+                <path d="M105 62H128M121 55L128 62 121 69" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <rect x="196" y="27" width="76" height="70" rx="5" fill="currentColor" opacity="0.1"/>
+                <rect x="202" y="33" width="64" height="29" rx="4" fill="currentColor" opacity="0.23"/>
+                <circle cx="252" cy="42" r="4" fill="currentColor"/>
+                <path d="M203 59 221 41 238 55 245 48 265 61H203Z" fill="currentColor"/>
+                <rect x="203" y="70" width="39" height="5" rx="2.5" fill="currentColor" opacity="1"/>
+                <rect x="203" y="81" width="58" height="3" rx="1.5" fill="currentColor" opacity="0.53"/>
+                <rect x="203" y="87" width="50" height="3" rx="1.5" fill="currentColor" opacity="0.53"/>
+                <circle cx="52" cy="38" r="3.5" fill="currentColor"/>
+                <rect x="60" y="36" width="22" height="4" rx="2" fill="currentColor" opacity="0.54"/>
+                <rect x="45" y="47" width="42" height="14" rx="5" fill="currentColor" opacity="0.2"/>
+                <circle cx="52" cy="54" r="3.5" fill="currentColor"/>
+                <rect x="60" y="52" width="22" height="4" rx="2" fill="currentColor" opacity="1"/>
+                <circle cx="52" cy="70" r="3.5" fill="currentColor"/>
+                <rect x="60" y="68" width="22" height="4" rx="2" fill="currentColor" opacity="0.54"/>
+                <circle cx="52" cy="86" r="3.5" fill="currentColor"/>
+                <rect x="60" y="84" width="17" height="4" rx="2" fill="currentColor" opacity="0.54"/>
+                <circle cx="155" cy="38" r="3.5" fill="currentColor"/>
+                <rect x="163" y="36" width="22" height="4" rx="2" fill="currentColor" opacity="0.54"/>
+                <rect x="148" y="47" width="42" height="14" rx="5" fill="currentColor" opacity="0.2"/>
+                <circle cx="155" cy="54" r="3.5" fill="currentColor"/>
+                <rect x="163" y="52" width="22" height="4" rx="2" fill="currentColor" opacity="1"/>
+                <circle cx="155" cy="70" r="3.5" fill="currentColor"/>
+                <rect x="163" y="68" width="22" height="4" rx="2" fill="currentColor" opacity="0.54"/>
+                <circle cx="155" cy="86" r="3.5" fill="currentColor"/>
+                <rect x="163" y="84" width="17" height="4" rx="2" fill="currentColor" opacity="0.54"/>
+              </svg></span>
+              <span class="uld-pad uld-stack">
+                <span class="entry-title">Material Design 3<svg class="symbol" aria-hidden="true"><use href="#out"/></svg></span>
+                <span class="caption">按窗口增减窗格，保留选中项。</span>
+                <span class="screen-reader">在新标签页打开官网</span>
+              </span>
+            </a>
+            <a class="uld-item" target="_blank" rel="noopener noreferrer" href="https://fluent2.microsoft.design/layout">
+              <span class="diagram fluent" aria-hidden="true"><svg viewBox="0 0 320 124" xmlns="http://www.w3.org/2000/svg">
+                <rect x="32" y="41" width="35" height="51" rx="5" fill="currentColor" opacity="0.94"/>
+                <rect x="40" y="51" width="19" height="4" rx="2" fill="white" opacity="0.8"/>
+                <rect x="40" y="61" width="12" height="4" rx="2" fill="white" opacity="0.59"/>
+                <path d="M67 33 L67 100" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/>
+                <path d="M75 33 L75 100" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/>
+                <path d="M67 30v6M67 33h8M75 30v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <text x="71.0" y="23" text-anchor="middle" font-size="12" fill="currentColor">4</text>
+                <rect x="75" y="41" width="35" height="51" rx="5" fill="currentColor" opacity="0.84"/>
+                <rect x="83" y="51" width="19" height="4" rx="2" fill="white" opacity="0.8"/>
+                <rect x="83" y="61" width="12" height="4" rx="2" fill="white" opacity="0.59"/>
+                <path d="M110 33 L110 100" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/>
+                <path d="M126 33 L126 100" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/>
+                <path d="M110 30v6M110 33h16M126 30v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <text x="118.0" y="23" text-anchor="middle" font-size="12" fill="currentColor">8</text>
+                <rect x="126" y="41" width="35" height="51" rx="5" fill="currentColor" opacity="0.74"/>
+                <rect x="134" y="51" width="19" height="4" rx="2" fill="white" opacity="0.8"/>
+                <rect x="134" y="61" width="12" height="4" rx="2" fill="white" opacity="0.59"/>
+                <path d="M161 33 L161 100" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/>
+                <path d="M185 33 L185 100" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/>
+                <path d="M161 30v6M161 33h24M185 30v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <text x="173.0" y="23" text-anchor="middle" font-size="12" fill="currentColor">12</text>
+                <rect x="185" y="41" width="35" height="51" rx="5" fill="currentColor" opacity="0.6399999999999999"/>
+                <rect x="193" y="51" width="19" height="4" rx="2" fill="white" opacity="0.8"/>
+                <rect x="193" y="61" width="12" height="4" rx="2" fill="white" opacity="0.59"/>
+                <path d="M220 33 L220 100" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/>
+                <path d="M252 33 L252 100" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/>
+                <path d="M220 30v6M220 33h32M252 30v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <text x="236.0" y="23" text-anchor="middle" font-size="12" fill="currentColor">16</text>
+                <rect x="252" y="41" width="35" height="51" rx="5" fill="currentColor" opacity="0.5399999999999999"/>
+                <rect x="260" y="51" width="19" height="4" rx="2" fill="white" opacity="0.8"/>
+                <rect x="260" y="61" width="12" height="4" rx="2" fill="white" opacity="0.59"/>
+                <path d="M32 100 L287 100" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M32 100 L32 108" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M40 100 L40 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M48 100 L48 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M56 100 L56 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M64 100 L64 108" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M72 100 L72 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M80 100 L80 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M88 100 L88 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M96 100 L96 108" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M104 100 L104 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M112 100 L112 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M120 100 L120 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M128 100 L128 108" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M136 100 L136 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M144 100 L144 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M152 100 L152 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M160 100 L160 108" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M168 100 L168 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M176 100 L176 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M184 100 L184 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M192 100 L192 108" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M200 100 L200 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M208 100 L208 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M216 100 L216 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M224 100 L224 108" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M232 100 L232 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M240 100 L240 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M248 100 L248 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M256 100 L256 108" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M264 100 L264 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M272 100 L272 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M280 100 L280 104" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+              </svg></span>
+              <span class="uld-pad uld-stack">
+                <span class="entry-title">Microsoft Fluent 2<svg class="symbol" aria-hidden="true"><use href="#out"/></svg></span>
+                <span class="caption">以 4px 为基准，按图标留白微调。</span>
+                <span class="screen-reader">在新标签页打开官网</span>
+              </span>
+            </a>
+            <a class="uld-item" target="_blank" rel="noopener noreferrer" href="https://www.carbondesignsystem.com/building-blocks/foundations/spacing/overview">
+              <span class="diagram carbon" aria-hidden="true"><svg viewBox="0 0 320 124" xmlns="http://www.w3.org/2000/svg">
+                <rect x="33" y="92" width="19" height="2" rx="1.0" fill="currentColor" opacity="0.53"/>
+                <text x="42.5" y="85" text-anchor="middle" font-size="11" fill="currentColor">2</text>
+                <rect x="59" y="90" width="19" height="4" rx="2" fill="currentColor" opacity="0.58"/>
+                <text x="68.5" y="83" text-anchor="middle" font-size="11" fill="currentColor">4</text>
+                <rect x="85" y="86" width="19" height="8" rx="2" fill="currentColor" opacity="0.63"/>
+                <text x="94.5" y="79" text-anchor="middle" font-size="11" fill="currentColor">8</text>
+                <rect x="111" y="82" width="19" height="12" rx="2" fill="currentColor" opacity="0.68"/>
+                <text x="120.5" y="75" text-anchor="middle" font-size="11" fill="currentColor">12</text>
+                <rect x="137" y="78" width="19" height="16" rx="2" fill="currentColor" opacity="0.73"/>
+                <text x="146.5" y="71" text-anchor="middle" font-size="11" fill="currentColor">16</text>
+                <rect x="163" y="70" width="19" height="24" rx="2" fill="currentColor" opacity="0.78"/>
+                <text x="172.5" y="63" text-anchor="middle" font-size="11" fill="currentColor">24</text>
+                <rect x="189" y="62" width="19" height="32" rx="2" fill="currentColor" opacity="0.83"/>
+                <text x="198.5" y="55" text-anchor="middle" font-size="11" fill="currentColor">32</text>
+                <rect x="215" y="54" width="19" height="40" rx="2" fill="currentColor" opacity="0.88"/>
+                <text x="224.5" y="47" text-anchor="middle" font-size="11" fill="currentColor">40</text>
+                <rect x="241" y="46" width="19" height="48" rx="2" fill="currentColor" opacity="0.93"/>
+                <text x="250.5" y="39" text-anchor="middle" font-size="11" fill="currentColor">48</text>
+                <rect x="267" y="30" width="19" height="64" rx="2" fill="currentColor" opacity="0.98"/>
+                <text x="276.5" y="23" text-anchor="middle" font-size="11" fill="currentColor">64</text>
+                <path d="M28 98 L291 98" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+                <path d="M33 103V107H286V103" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+              </svg></span>
+              <span class="uld-pad uld-stack">
+                <span class="entry-title">IBM Carbon<svg class="symbol" aria-hidden="true"><use href="#out"/></svg></span>
+                <span class="caption">用 2–64px 的常用档位组织留白。</span>
+                <span class="screen-reader">在新标签页打开官网</span>
+              </span>
+            </a>
+            <a class="uld-item" target="_blank" rel="noopener noreferrer" href="https://atlassian.design/foundations/spacing/">
+              <span class="diagram atlas" aria-hidden="true"><svg viewBox="0 0 320 124" xmlns="http://www.w3.org/2000/svg">
+                <text x="108" y="35" text-anchor="end" font-size="12" fill="currentColor">space.100</text>
+                <rect x="124" y="20" width="36" height="21" rx="4" fill="currentColor" opacity="0.95"/>
+                <text x="169" y="35" text-anchor="start" font-size="12" fill="currentColor">8 px</text>
+                <text x="108" y="66" text-anchor="end" font-size="12" fill="currentColor">space.200</text>
+                <rect x="124" y="51" width="36" height="21" rx="4" fill="currentColor" opacity="0.95"/>
+                <rect x="163" y="51" width="36" height="21" rx="4" fill="currentColor" opacity="0.78"/>
+                <text x="208" y="66" text-anchor="start" font-size="12" fill="currentColor">16 px</text>
+                <text x="108" y="97" text-anchor="end" font-size="12" fill="currentColor">space.300</text>
+                <rect x="124" y="82" width="36" height="21" rx="4" fill="currentColor" opacity="0.95"/>
+                <rect x="163" y="82" width="36" height="21" rx="4" fill="currentColor" opacity="0.78"/>
+                <rect x="202" y="82" width="36" height="21" rx="4" fill="currentColor" opacity="0.61"/>
+                <text x="247" y="97" text-anchor="start" font-size="12" fill="currentColor">24 px</text>
+                <path d="M116 14 L116 109" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/>
+              </svg></span>
+              <span class="uld-pad uld-stack">
+                <span class="entry-title">Atlassian Design<svg class="symbol" aria-hidden="true"><use href="#out"/></svg></span>
+                <span class="caption">用间距令牌统一全项目的留白。</span>
+                <span class="screen-reader">在新标签页打开官网</span>
+              </span>
+            </a>
+            <a class="uld-item" target="_blank" rel="noopener noreferrer" href="https://ant.design/components/grid-cn/">
+              <span class="diagram ant" aria-hidden="true"><svg viewBox="0 0 320 124" xmlns="http://www.w3.org/2000/svg">
+                <rect x="29" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="40" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="51" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="62" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="73" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="84" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="95" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="106" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="117" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="128" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="139" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="150" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="161" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="172" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="183" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="194" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="205" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="216" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="227" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="238" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="249" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="260" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="271" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="282" y="14" width="9" height="10" rx="1.5" fill="currentColor" opacity="0.58"/>
+                <rect x="29" y="30" width="174" height="23" rx="3" fill="currentColor" opacity="1"/>
+                <text x="116.0" y="46" text-anchor="middle" font-size="12" fill="white">16</text>
+                <rect x="205" y="30" width="86" height="23" rx="3" fill="currentColor" opacity="0.85"/>
+                <text x="248.0" y="46" text-anchor="middle" font-size="12" fill="white">8</text>
+                <rect x="29" y="57" width="86" height="23" rx="3" fill="currentColor" opacity="1"/>
+                <text x="72.0" y="73" text-anchor="middle" font-size="12" fill="white">8</text>
+                <rect x="117" y="57" width="86" height="23" rx="3" fill="currentColor" opacity="0.85"/>
+                <text x="160.0" y="73" text-anchor="middle" font-size="12" fill="white">8</text>
+                <rect x="205" y="57" width="86" height="23" rx="3" fill="currentColor" opacity="1"/>
+                <text x="248.0" y="73" text-anchor="middle" font-size="12" fill="white">8</text>
+                <rect x="29" y="84" width="64" height="23" rx="3" fill="currentColor" opacity="1"/>
+                <text x="61.0" y="100" text-anchor="middle" font-size="12" fill="white">6</text>
+                <rect x="95" y="84" width="64" height="23" rx="3" fill="currentColor" opacity="0.85"/>
+                <text x="127.0" y="100" text-anchor="middle" font-size="12" fill="white">6</text>
+                <rect x="161" y="84" width="64" height="23" rx="3" fill="currentColor" opacity="1"/>
+                <text x="193.0" y="100" text-anchor="middle" font-size="12" fill="white">6</text>
+                <rect x="227" y="84" width="64" height="23" rx="3" fill="currentColor" opacity="0.85"/>
+                <text x="259.0" y="100" text-anchor="middle" font-size="12" fill="white">6</text>
+              </svg></span>
+              <span class="uld-pad uld-stack">
+                <span class="entry-title">Ant Design<svg class="symbol" aria-hidden="true"><use href="#out"/></svg></span>
+                <span class="caption">用 24 栏分配空间，再核对每列宽度。</span>
+                <span class="screen-reader">在新标签页打开官网</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="facts">
+    <p id="thresholds">单栏起步，容器达到 40rem 时切换到双栏，61rem 时切换到三栏。</p>
+    <p>示例断点按内容宽度推算，标注单位为 CSS px。</p>
+  </div>
+  <noscript><p>启用 JavaScript 后可调整宽度与密度。页面中的六个官方指南链接可直接访问。</p></noscript>
+</main>
+<dialog id="fallback" aria-labelledby="fallback-title">
+  <h2 id="fallback-title">复制布局 CSS</h2>
+  <p id="fallback-help">此浏览器未开放剪贴板写入。请复制下方已选中的样式。</p>
+  <textarea readonly aria-label="可复制的布局 CSS" aria-describedby="fallback-help" spellcheck="false"></textarea>
+  <form method="dialog"><button class="button">关闭</button></form>
+</dialog>
+<script>
+(() => {
+  'use strict'
+  const el = id => document.getElementById(id)
+  const range = el('range'), width = el('width'), fit = el('fit')
+  const viewport = el('viewport'), frame = el('frame'), board = el('board')
+  const grid = el('library'), guides = el('guides'), bands = el('bands'), ruler = el('ruler')
+  const num = value => new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 2, useGrouping: false}).format(value)
+  const px = value => num(value) + ' px'
+  const rect = item => item.getBoundingClientRect()
+  const rootSize = () => parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const clamp = value => Math.min(Number(range.max), Math.max(Number(range.min), Math.round(value)))
+  let auto = true
+  let scheduled = false
+  function set(id, value) {
+    const node = el(id)
+    if (node.textContent !== value) node.textContent = value
+  }
+  function band(start, size, kind) {
+    if (size <= 0) return
+    const fill = document.createElement('div')
+    fill.className = 'measure-guide ' + kind
+    fill.style.left = start + 'px'
+    fill.style.width = size + 'px'
+    if (size >= 12) {
+      const text = document.createElement('small')
+      text.textContent = num(size)
+      fill.append(text)
+    }
+    bands.append(fill)
+  }
+  function measure() {
+    scheduled = false
+    const W = rect(board).width
+    const style = getComputedStyle(board)
+    const L = parseFloat(style.paddingLeft), R = parseFloat(style.paddingRight)
+    const G = parseFloat(getComputedStyle(grid).columnGap)
+    const n = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length
+    const inner = parseFloat(getComputedStyle(grid.querySelector('.uld-pad')).paddingLeft)
+    const column = (W - L - R - (n - 1) * G) / n
+    const rem = rootSize()
+    const maximum = Math.max(240, Math.round(80 * rem))
+    range.max = width.max = String(maximum)
+    range.min = width.min = String(Math.min(240, Math.floor(W)))
+    range.value = String(Math.round(W))
+    if (document.activeElement !== width) width.value = range.value
+    const frac = (Number(range.value) - Number(range.min)) / Math.max(1, maximum - Number(range.min))
+    range.style.setProperty('--fraction', (frac * 100) + '%')
+    range.setAttribute('aria-valuetext', px(W))
+    set('count', n + ' 栏')
+    const calc = n === 1 ? num(W) + ' − 2 × ' + num(L) :
+      '(' + num(W) + ' − 2 × ' + num(L) + ' − ' + (n - 1) + ' × ' + num(G) + ') ÷ ' + n
+    set('equation', calc + (Number.isInteger(column * 100) ? ' = ' : ' ≈ ') + px(column))
+    set('edge-val', px(L))
+    set('gap-name', n === 1 ? '行间距' : '栏间距')
+    set('gap-val', px(G))
+    set('inset-val', px(inner))
+    set('thresholds', '容器宽度达到 ' + px(40 * rem) + ' 切换到双栏，达到 ' + px(61 * rem) + ' 切换到三栏。')
+    const overflow = viewport.scrollWidth > viewport.clientWidth + 1
+    el('overflow-info').hidden = !overflow
+    if (overflow) {
+      viewport.setAttribute('tabindex', '0')
+      viewport.setAttribute('aria-describedby', 'overflow-info')
+    } else {
+      viewport.removeAttribute('tabindex')
+      viewport.removeAttribute('aria-describedby')
+    }
+    ruler.hidden = bands.hidden = !guides.checked
+    if (!guides.checked) return
+    const left = rect(board).left
+    const row = Array.from(grid.children).slice(0, n).map(rect)
+    ruler.replaceChildren()
+    bands.replaceChildren()
+    band(0, L, 'edge')
+    band(W - R, R, 'edge')
+    row.forEach((box, i) => {
+      const measure = document.createElement('div')
+      const length = document.createElement('span')
+      measure.className = 'measure'
+      length.textContent = px(column)
+      measure.append(length)
+      ruler.append(measure)
+      if (i < n - 1) band(box.right - left, G, 'gutter')
+    })
+  }
+  function queue() {
+    if (!scheduled) { scheduled = true; requestAnimationFrame(measure) }
+  }
+  function resize(next) {
+    auto = next === null
+    frame.style.inlineSize = auto ? '' : clamp(next) + 'px'
+    fit.setAttribute('aria-pressed', String(auto))
+    if (auto) viewport.scrollLeft = 0
+    queue()
+  }
+  range.addEventListener('input', () => resize(range.valueAsNumber))
+  width.addEventListener('input', () => {
+    const value = width.valueAsNumber
+    if (Number.isFinite(value) && value >= Number(width.min) && value <= Number(width.max)) resize(value)
+  })
+  function commit() {
+    const value = width.valueAsNumber
+    if (!Number.isFinite(value)) { width.value = String(Math.round(rect(board).width)); return }
+    const clamped = clamp(value)
+    width.value = String(clamped)
+    if (clamped !== Math.round(rect(board).width)) resize(clamped)
+  }
+  width.addEventListener('change', commit)
+  width.addEventListener('keydown', e => { if (e.key === 'Enter') { commit(); width.blur() } })
+  fit.addEventListener('click', () => resize(null))
+  guides.addEventListener('change', queue)
+  document.querySelectorAll('input[name=density]').forEach(option => {
+    option.addEventListener('change', () => {
+      if (option.checked) frame.dataset.density = option.value
+      queue()
+    })
+  })
+  let timer
+  el('copy').addEventListener('click', async () => {
+    const code = el('layout-code').textContent.trim() + '\n'
+    try {
+      await navigator.clipboard.writeText(code)
+      set('copy-label', '已复制 CSS')
+      set('copy-status', '布局样式已复制到剪贴板')
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        set('copy-label', '复制布局 CSS')
+        set('copy-status', '')
+      }, 2300)
+    } catch {
+      const dialog = el('fallback')
+      const field = dialog.querySelector('textarea')
+      field.value = code
+      if (typeof dialog.showModal === 'function') dialog.showModal()
+      else dialog.setAttribute('open', '')
+      field.focus()
+      field.select()
+    }
+  })
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(queue)
+    observer.observe(frame, {box: 'border-box'})
+    observer.observe(viewport)
+  }
+  window.addEventListener('resize', queue)
+  window.addEventListener('pageshow', () => {
+    frame.dataset.density = document.querySelector('input[name=density]:checked').value
+    queue()
+  })
+  measure()
+})()
+</script>
+</body>
+</html>

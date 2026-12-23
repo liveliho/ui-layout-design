@@ -1,0 +1,107 @@
+/* UI 布局示例 · 仅作用于 uld- 前缀的元素。
+   结构为 .uld-frame > .uld-body > .uld-grid > .uld-item。
+   在 .uld-frame 设置 data-density="compact" 切换到紧凑模式。
+   默认 1 栏。支持容器查询时，按容器内容宽度切换到 2 或 3 栏。 */
+.uld-frame {
+  box-sizing: border-box;
+  container: uld / inline-size;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+}
+
+.uld-frame > .uld-body {
+  /* 基础档位。项目已有令牌时在这里映射。 */
+  --uld-s4: 0.25rem;
+  --uld-s8: 0.5rem;
+  --uld-s12: 0.75rem;
+  --uld-s16: 1rem;
+  --uld-s24: 1.5rem;
+  --uld-s32: 2rem;
+  --uld-s48: 3rem;
+
+  /* 用途。边距、列间距、组件内边距可以独立调整。 */
+  --uld-columns: 1;
+  --uld-edge: var(--uld-s16);
+  --uld-gutter: var(--uld-s16);
+  --uld-inset: var(--uld-s16);
+  --uld-related: var(--uld-s8);
+  --uld-section: var(--uld-s32);
+  --uld-compact-gutter: var(--uld-s12);
+  --uld-compact-inset: var(--uld-s12);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--uld-edge);
+  overflow-wrap: anywhere;
+}
+
+/* 2 × 1.5rem 边距 + 2 × 18rem 内容 + 1rem 列间距 */
+@container uld (min-width: 40rem) {
+  .uld-frame > .uld-body {
+    --uld-columns: 2;
+    --uld-edge: var(--uld-s24);
+  }
+}
+
+/* 2 × 2rem 边距 + 3 × 18rem 内容 + 2 × 1.5rem 列间距 */
+@container uld (min-width: 61rem) {
+  .uld-frame > .uld-body {
+    --uld-columns: 3;
+    --uld-edge: var(--uld-s32);
+    --uld-gutter: var(--uld-s24);
+    --uld-inset: var(--uld-s24);
+    --uld-section: var(--uld-s48);
+    --uld-compact-gutter: var(--uld-s16);
+    --uld-compact-inset: var(--uld-s16);
+  }
+}
+
+.uld-frame[data-density="compact"] > .uld-body {
+  --uld-gutter: var(--uld-compact-gutter);
+  --uld-inset: var(--uld-compact-inset);
+  --uld-related: var(--uld-s4);
+  --uld-section: var(--uld-s24);
+}
+
+.uld-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--uld-columns, 1), minmax(0, 1fr));
+  gap: var(--uld-gutter, 1rem);
+  min-inline-size: 0;
+}
+
+.uld-item {
+  box-sizing: border-box;
+  min-inline-size: 0;
+}
+
+.uld-pad {
+  box-sizing: border-box;
+  padding: var(--uld-inset, 1rem);
+}
+
+.uld-stack,
+.uld-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--uld-related, 0.5rem);
+}
+
+.uld-sections {
+  gap: var(--uld-section, 2rem);
+}
+
+.uld-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uld-related, 0.5rem);
+}
+
+.uld-inline > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
