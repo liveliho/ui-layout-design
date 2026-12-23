@@ -1,0 +1,45 @@
+{
+  "name": "@liveliho/ui-layout-design",
+  "version": "1.0.0",
+  "description": "18 React components, a 24-column adaptive grid, spacing tokens and a Chinese UI layout design Skill.",
+  "keywords": ["react", "design-system", "responsive-layout", "spacing", "ui-components", "agent-skill"],
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "SKILL.md", "references", "agents", "assets"],
+  "repository": { "type": "git", "url": "git+https://github.com/liveliho/ui-layout-design.git" },
+  "homepage": "https://ui-layout-design.linmengr.chatgpt.site/",
+  "bugs": { "url": "https://github.com/liveliho/ui-layout-design/issues" },
+  "publishConfig": { "registry": "https://npm.pkg.github.com", "access": "public" },
+  "license": "UNLICENSED",
+  "peerDependencies": { "react": "^18.2.0 || ^19.0.0", "react-dom": "^18.2.0 || ^19.0.0" },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "esbuild": "0.28.2",
+    "lucide-react": "0.577.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "npm run build:lib && npm run build:site",
+    "build:lib": "tsc -p tsconfig.lib.json && node scripts/build-lib.mjs",
+    "build:site": "node scripts/generate-examples.mjs && tsc -p tsconfig.json && node scripts/build-site.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "bundle": "node scripts/bundle.mjs",
+    "verify:release": "npm test && npm run bundle",
+    "prepack": "npm run build:lib"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "Button": ["按钮","基础","将主要操作放在最容易找到的位置。同一组按钮的间距小于不同操作区之间的距离。紧凑模式保留触控设备上 44px 的最小高度。",["variant · primary / secondary / ghost / danger","size · sm / md / lg","loading · boolean","type · button（默认）或原生按钮类型"]],
+  "Grid": ["栅格","布局","把宽度分成 24 份。数字代表占用的栏数。传入 [24, 12, 8] 时，组件会在自身宽度达到 40rem 和 61rem 后切换到两栏和三栏。相邻两项只计算一次间距。",["Grid.gap · Space，默认随密度变化","Grid.Item.span · 1–24 或三档跨度数组"]],
+  "Switch": ["开关","表单","设置项的标签靠左，操作在末端对齐。点击整行文字或按空格都能切换，结果立即生效。",["label · ReactNode，必填","checked / defaultChecked · boolean","onChange · 原生 input 事件"]],
+  "Tabs": ["标签页","导航","标签页切换属于同一界面的不同内容。方向键切换，Home 和 End 定位首尾。保留非活动面板，让表单状态随时可以恢复。",["label · 标签组名称","items · value、label、content、disabled","defaultValue · 初始标签的值","onValueChange · 接收选中值"]],
+  "Avatar": ["头像","基础","身份信息与头像放在同一组。用 4 的倍数设置尺寸，图片加载失败时自动显示姓名缩写。",["name · 姓名与无障碍名称","src · 可选的图片地址","size · 直径，默认 40px"]],
+  "Slider": ["滑块","表单","在上方显示数值与单位，让拖动结果可以准确读取。试着调节间距并观察下方三个色块。方向键可以逐步微调。",["label · 字段名称","value、min、max、step · 数值","format · 格式化读数","onChange · 原生 input 事件"]],
+  "Input": ["输入框","表单","标签、输入和提示使用同一条起始边。错误提示在原有位置替换辅助信息，并与输入框建立可访问关联。",["label · ReactNode，必填","hint / error · 辅助信息与错误文字","原生属性 · 支持 input 属性及 ref"]],
+  "Badge": ["徽标","基础","用语义色和状态文字共同传达信息。徽标组会在一个容器中换行，避免把状态强制裁成省略号。",["tone · neutral / info / success / warning / danger","children · 文本或图标"]],
+  "Segmented": ["分段选择","表单","单选组使用原生 radio，允许用方向键切换。把选项靠近排列，让人看出它们互斥。",["label · 组名称","options · value、label、disabled","value / onValueChange · 当前值与变更回调"]],
+  "Card": ["卡片","布局","卡片负责内部留白，父布局控制它与其他卡片的距离。省略 inset 时，内边距会随密度调整。显式设置后保留指定的档位。",["inset · Space，默认舒适 20px、紧凑 12px","原生属性 · 支持 div 属性与 ref"]],
+  "Select": ["选择器","表单","保留原生选择器的键盘和移动端操作。末端的图标有独立留白，不遮挡当前值。",["label · 字段名称","hint / error · 辅助与错误信息","children · 原生 option 或 optgroup"]],
+  "Checkbox": ["复选框","表单","多项独立选择用复选框。让图形和文字共用点击区域，保留原生表单提交行为。",["label · 选项文字","checked / defaultChecked · boolean","原生属性 · 支持 checkbox 的 name、value、ref"]],
+  "Progress": ["进度条","反馈","用名称、数字和长度同时表达进度，留出百分比从一位增至三位的空间。不传 value 时表示进度未知。",["label · 进度名称","value · 数值，可选","max · 总数，默认 100"]],
+  "Dialog": ["对话框","反馈","使用原生模态对话框约束焦点，支持 Esc 关闭。示例编辑时保留草稿，确认后才更新名称。用自适应内边距给窄屏留出操作空间。",["open · boolean","onClose · 请求关闭的回调","title、description、children · 标题、说明和内容","closeLabel · 关闭按钮的可访问名称"]],
+  "Alert": ["提示条","反馈","结果信息出现在关联区域旁。危险状态用 alert，其他状态用 status。用文字说明发生了什么，图标和颜色作为补充。",["tone · neutral / info / success / warning / danger","children · 反馈文字和可选图标"]],
+  "Stack": ["纵向排列","布局","把垂直节奏交给父级。相邻子项共享 gap，列表首尾不会多出一段外边距。",["gap · Space，默认跟随密度","align · 交叉轴对齐","justify · 主轴对齐"]],
+  "Inline": ["行内排列","布局","一组短标签按阅读顺序自然换行。横向和纵向间隔由同一个 gap 管理，容器缩放时保持一致。",["gap · Space，默认跟随密度","align / justify · 两轴对齐","wrap · 是否换行，默认 true"]],
+  "Tooltip": ["文字提示","反馈","悬停、触摸或键盘聚焦可查看辅助说明，按 Esc 隐藏。关键任务说明应直接可见，提示只承载补充信息。",["label · 触发按钮的可访问名称","content · 提示内容","children · 按钮内的图标或文字"]]
+}

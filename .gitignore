@@ -1,0 +1,12 @@
+node_modules/
+dist/
+site-dist/
+artifacts/
+*.tgz
+*.tsbuildinfo
+.env
+.env.*
+.npmrc
+.DS_Store
+.openai/
+website/data.generated.json
